@@ -47,6 +47,8 @@ export default function SecondarySettingsComponent({ settings, inputForm }) {
   const [loading, setLoading] = useState(false)
   const {
     RetrackersMode,
+    TrackersListURL,
+    DefaultTrackers,
     TorrentDisconnectTimeout,
     EnableDebug,
     EnableDLNA,
@@ -67,6 +69,7 @@ export default function SecondarySettingsComponent({ settings, inputForm }) {
     ConnectionsLimit,
     PeersListenPort,
     ResponsiveMode,
+    MergeAllM3U,
     SslPort,
     SslCert,
     SslKey,
@@ -319,6 +322,14 @@ export default function SecondarySettingsComponent({ settings, inputForm }) {
         />
         <FormHelperText margin='none'>{t('SettingsDialog.ResponsiveModeHint')}</FormHelperText>
       </FormGroup>
+      <FormGroup>
+        <FormControlLabel
+          control={<Switch checked={MergeAllM3U} onChange={inputForm} id='MergeAllM3U' color='secondary' />}
+          label={t('SettingsDialog.MergeAllM3U')}
+          labelPlacement='start'
+        />
+        <FormHelperText margin='none'>{t('SettingsDialog.MergeAllM3UHint')}</FormHelperText>
+      </FormGroup>
       <br />
       <FormGroup style={{ marginBottom: '20px' }}>
         <InputLabel htmlFor='RetrackersMode'>{t('SettingsDialog.RetrackersMode')}</InputLabel>
@@ -339,6 +350,30 @@ export default function SecondarySettingsComponent({ settings, inputForm }) {
         </Select>
         <FormHelperText style={{ marginTop: '8px' }}>{t('SettingsDialog.RetrackersModeHint')}</FormHelperText>
       </FormGroup>
+      <TextField
+        onChange={inputForm}
+        margin='normal'
+        id='TrackersListURL'
+        label={t('SettingsDialog.TrackersListURL')}
+        helperText={t('SettingsDialog.TrackersListURLHint')}
+        value={TrackersListURL || ''}
+        type='url'
+        variant='outlined'
+        fullWidth
+      />
+      <TextField
+        onChange={inputForm}
+        margin='normal'
+        id='DefaultTrackers'
+        label={t('SettingsDialog.DefaultTrackers')}
+        helperText={t('SettingsDialog.DefaultTrackersHint')}
+        value={DefaultTrackers || ''}
+        type='text'
+        variant='outlined'
+        fullWidth
+        multiline
+        minRows={6}
+      />
       <SettingSectionLabel style={{ marginTop: '20px' }}>{t('DLNA')}</SettingSectionLabel>
       <FormControlLabel
         control={<Switch checked={EnableDLNA} onChange={inputForm} id='EnableDLNA' color='secondary' />}

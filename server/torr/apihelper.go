@@ -12,6 +12,7 @@ import (
 
 	"server/log"
 	sets "server/settings"
+	"server/torr/utils"
 )
 
 var bts *BTServer
@@ -241,6 +242,7 @@ func SetSettings(set *sets.BTSets) {
 		return
 	}
 	sets.SetBTSets(set)
+	utils.InvalidateTrackersCache()
 	log.TLogln("drop all torrents")
 	dropAllTorrent()
 	time.Sleep(time.Second * 1)
@@ -258,6 +260,7 @@ func SetDefSettings() {
 		return
 	}
 	sets.SetDefaultConfig()
+	utils.InvalidateTrackersCache()
 	log.TLogln("drop all torrents")
 	dropAllTorrent()
 	time.Sleep(time.Second * 1)
@@ -277,6 +280,13 @@ func dropAllTorrent() {
 }
 
 func Shutdown() {
+	if sets.Embedded {
+		log.TLogln("Received shutdown (embedded)")
+		if sets.EmbeddedStop != nil {
+			sets.EmbeddedStop()
+		}
+		return
+	}
 	bts.Disconnect()
 	sets.CloseDB()
 	log.TLogln("Received shutdown. Quit")
