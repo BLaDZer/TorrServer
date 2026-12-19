@@ -23,6 +23,8 @@ type Cache struct {
 	storage.TorrentImpl
 	storage *Storage
 
+	// filled is the eviction input: memory the pieces occupy (allocated buffers in RAM mode),
+	// recomputed by getRemPieces. It is not the downloaded byte count (see GetState).
 	capacity int64
 	filled   int64
 	hash     metainfo.Hash
@@ -111,6 +113,9 @@ func (c *Cache) priorityWatchdog() {
 }
 
 func (c *Cache) SetTorrent(torr *torrent.Torrent) {
+	if c == nil {
+		return
+	}
 	c.torrent = torr
 }
 
@@ -220,7 +225,6 @@ func (c *Cache) GetState() *state.CacheState {
 		})
 	}
 
-	c.filled = fill
 	cState.Capacity = c.capacity
 	cState.PiecesLength = c.pieceLength
 	cState.PiecesCount = c.pieceCount
@@ -278,7 +282,7 @@ func (c *Cache) getRemPieces() []*Piece {
 	// Determine which chunks can be deleted
 	for id, p := range c.getPieces() {
 		if p.Size > 0 {
-			fill += p.Size
+			fill += p.memCost()
 		}
 		if len(ranges) > 0 {
 			if !inRanges(ranges, id) {
@@ -297,8 +301,13 @@ func (c *Cache) getRemPieces() []*Piece {
 	c.clearPriority()
 	c.setLoadPriority(ranges)
 
-	// Sort by last access time (oldest first)
+	// Complete pieces first, oldest first; a piece still downloading goes last. The torrent
+	// client never re-requests chunks it has received, so evicting their bytes makes a
+	// responsive reader that comes back to them read zeros.
 	sort.Slice(piecesRemove, func(i, j int) bool {
+		if piecesRemove[i].Complete != piecesRemove[j].Complete {
+			return piecesRemove[i].Complete
+		}
 		return piecesRemove[i].Accessed < piecesRemove[j].Accessed
 	})
 

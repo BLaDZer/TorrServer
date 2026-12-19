@@ -59,12 +59,9 @@ var hardwareCandidates = []hardwareCandidate{
 		},
 	},
 	{
-		name: "VA-API H.264",
+		name: "VAAPI",
 		build: func(bitrate int, keyIntMax int) string {
-			return fmt.Sprintf(
-				"videoconvert ! video/x-raw,format=NV12 ! vah264enc name=video_encoder bitrate=%d key-int-max=%d b-frames=0 target-usage=7 rate-control=cbr ! ",
-				bitrate, keyIntMax,
-			)
+			return fmt.Sprintf("videoconvert ! video/x-raw,format=NV12 ! vah264enc name=video_encoder bitrate=%d key-int-max=%d b-frames=0 rate-control=cbr ! ", bitrate, keyIntMax)
 		},
 	},
 	{
